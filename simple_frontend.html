@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Carbon Footprint Predictor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        background: #eef3f8;
+        font-family: "Poppins", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 420px;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    label {
+        font-weight: 500;
+        margin-top: 10px;
+        display: block;
+        color: #4a5568;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e0;
+        font-size: 15px;
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49,130,206,0.15);
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        background: #3182CE;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #2563EB;
+        transform: translateY(-2px);
+    }
+
+    #out {
+        background: #e3f2fd;
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        color: #1e40af;
+        font-size: 15px;
+        white-space: pre-wrap;
+        display: none;
+    }
+
+    .tips {
+        margin-top: 12px;
+        padding-left: 20px;
+    }
+
+    .tips li {
+        margin-bottom: 6px;
+    }
+
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>🌿Carbon Footprint Predictor and Reduce Emissions!🌿</h2>
+
+    <label>Travel Mode</label>
+    <select id="mode">
+        <option value="car">Car</option>
+        <option value="bus">Bus</option>
+        <option value="train">Train</option>
+        <option value="motorbike">Motorbike</option>
+        <option value="flight">Flight</option>
+    </select>
+
+    <label>Distance (km)</label>
+    <input id="distance" type="number" step="0.1" value="5">
+
+    <label>Electricity (kWh)</label>
+    <input id="elec" type="number" step="0.1" value="2">
+
+    <label>Meat meal?</label>
+    <input id="meat" type="checkbox">
+
+    <label>Streaming hours</label>
+    <input id="stream" type="number" step="0.1" value="1">
+
+    <button onclick="predict()">Predict Emission</button>
+
+    <div id="out"></div>
+</div>
+
+<script>
+async function predict() {
+    const payload = {
+        mode: document.getElementById('mode').value,
+        distance_km: parseFloat(document.getElementById('distance').value) || 0,
+        electricity_kwh: parseFloat(document.getElementById('elec').value) || 0,
+        meat_meal: document.getElementById('meat').checked ? 1 : 0,
+        streaming_hours: parseFloat(document.getElementById('stream').value) || 0
+    };
+
+    const res = await fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        mode: "cors",
+        headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    const outBox = document.getElementById('out');
+
+    // Build tips list HTML
+    let tipsHTML = "<ul class='tips'>";
+    data.reduction_tips.forEach(t => {
+        tipsHTML += `<li>✅ ${t}</li>`;
+    });
+    tipsHTML += "</ul>";
+
+    outBox.style.display = "block";
+    outBox.innerHTML = `
+        🌍 <b>Estimated CO₂ Emission:</b> ${data.predicted_kgCO2.toFixed(2)} kg
+        <br><br>
+        <b>💡 Recommendations to Reduce Your Emissions:</b>
+        ${tipsHTML}
+    `;
+}
+</script>
+</body>
+</html>

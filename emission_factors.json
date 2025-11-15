@@ -1,0 +1,11 @@
+{
+  "car_kgCO2_per_km": 0.192,
+  "bus_kgCO2_per_km": 0.105,
+  "train_kgCO2_per_km": 0.041,
+  "motorbike_kgCO2_per_km": 0.103,
+  "flight_kgCO2_per_km": 0.255,
+  "electricity_kgCO2_per_kwh": 0.9,
+  "meat_meal_kgCO2": 3.0,
+  "vegetarian_meal_kgCO2": 1.2,
+  "streaming_hour_kgCO2": 0.05
+}
